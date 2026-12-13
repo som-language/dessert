@@ -8,7 +8,7 @@
 //! and a format is a plain generic, so there is no dispatch at run time.
 //!
 //! ```
-//! use dessert from "../../libs/dessert"
+//! use dessert
 //!
 //! @Dessert
 //! struct Config { name: string, port: u16, tags: List<string>, parent: string? }

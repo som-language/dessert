@@ -1,6 +1,6 @@
 use som::io
 
-// `som test libs/dessert` runs these.
+// `som test packages/dessert` runs these.
 //
 // A small self-describing text format, written for the tests and nothing else: it proves the
 // two traits aren't shaped like `Binary`. JSON-like: `{x: 1, y: 2}` for a struct (keys bare
