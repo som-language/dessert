@@ -87,6 +87,32 @@ mod fn missing_field<F: Deserialize>(slot: &mut F, name: &string) -> !Error = ma
     value => (slot as *F).put(0, value)
 }
 
+/// Reads and throws away the value of a field called `key`, which the type has none of.
+mod fn skip_unknown<D: Deserializer>(key: &string, d: &mut D) -> !Error = match d.skip_value() {
+    fail Error { message, steps } => fail Error::in_field(message, steps, key)
+    _ => {}
+}
+
+/// Reads a `F` into `slot`, `none` until then, that a variant's field `name` is held in.
+mod fn read_named<F: Deserialize, D: Deserializer>(slot: &mut (F?), name: &string, d: &mut D) -> !Error {
+    if *slot != none {
+        fail Error::duplicate_field(name)
+    }
+    match F::deserialize(d) {
+        fail Error { message, steps } => fail Error::in_field(message, steps, name)
+        value => *slot = value
+    }
+}
+
+/// What a variant's field `name` is where the input had none, if `slot` holds nothing yet.
+mod fn missing_named<F: Deserialize>(slot: &mut (F?), name: &string) -> !Error {
+    if *slot != none return
+    match F::missing() {
+        fail _ => fail Error::missing_field(name)
+        value => *slot = value
+    }
+}
+
 /// What `slot` holds, taken out of it, leaving nothing there to drop.
 mod fn take_field<F>(slot: &mut F) -> F = (slot as *F).take(0)
 

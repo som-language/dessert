@@ -7,26 +7,6 @@
 //! build from the other two, holds both. This file is those copies, and the same text three
 //! times is what it should be. An enum's impls come first in each, a struct's after: where
 //! a type has both, the first is the impl.
-//!
-//! What this can't do, in the compiler as it is, is *make* a variant, which reading an enum
-//! has to. A `match` arm written by reflection, `v(b)`, is a pattern, and used as a value it
-//! is the variant's bare name, with its fields in parentheses or braces, resolved where it is
-//! written: here, in this module.
-//!
-//! - An enum in another module (a program's, which is the point) has variants this module
-//!   can't name: `Circle(b__0)` finds no `Circle`, and the compiler stops with `checked
-//!   programs are fully resolved`. Written `Self::v(b)` or `T::v(b)` it would name the enum,
-//!   but a blanket impl's `T` has no variants to the resolver (`cannot find variable
-//!   T::Linux`). Writing an enum has no such trouble, patterns being resolved by what is
-//!   matched.
-//! - A variant with named fields is made as `Rect { w: b__w, h: b__h }`, whose bare name isn't
-//!   a struct (`cannot find struct Rect`, in any module) and, written as it must be in a
-//!   copy that isn't the first, isn't reported but stops lowering the same way. So an enum
-//!   with one can be written (`@Serialize`) and not read (`@Deserialize`, `@Dessert`); one
-//!   with nothing or a tuple in each variant can be both.
-//!
-//! So reading an enum works for the enums of this module (the tests), and those of a program
-//! need an `impl` by hand until `v(b)` in an expression names the enum it is of.
 
 use som::mem
 
@@ -187,15 +167,6 @@ mod trait Fill {
                 match index {
                     @for (k, v) in T {
                         k => {
-                            // Mentioned before it's used below, so that `b.f` there is what
-                            // `v(b)` holds.
-                            if false {
-                                let never: T = @impossible
-                                match never {
-                                    v(b) => {},
-                                    _ => {},
-                                }
-                            }
                             let variant_name = @name(v)
                             let mut count: usize = 0
                             let mut numbered = false
@@ -224,7 +195,29 @@ mod trait Fill {
                                 }
                                 d.end_tuple()?
                             } else if count > 0 {
-                                fail Error::new("`{variant_name}` has named fields, which the derive can't read")
+                                let mut fields: List<string> = List::empty()
+                                @for f in v {
+                                    fields.push(@name(f))
+                                }
+                                d.begin_struct(&variant_name, fields.as_slice())?
+                                loop {
+                                    match d.next_field()? {
+                                        End => break
+                                        Unknown(key) => skip_unknown(&key, d)?
+                                        Known(i) => {
+                                            let mut at: usize = 0
+                                            @for f in v {
+                                                if i == at {
+                                                    read_named(&mut b.f, &@name(f), d)?
+                                                }
+                                                at += 1
+                                            }
+                                        }
+                                    }
+                                }
+                                @for f in v {
+                                    missing_named(&mut b.f, &@name(f))?
+                                }
                             }
                             d.end_variant()?
                             @for f in v {
@@ -243,12 +236,7 @@ mod trait Fill {
             loop {
                 match d.next_field()? {
                     End => break
-                    Unknown(key) => {
-                        match d.skip_value() {
-                            fail Error { message, steps } => fail Error::in_field(message, steps, &key)
-                            _ => {}
-                        }
-                    }
+                    Unknown(key) => skip_unknown(&key, d)?
                     Known(i) => {
                         @for (k, f) in T {
                             if i == k {
@@ -393,15 +381,6 @@ mod trait Fill {
                 match index {
                     @for (k, v) in T {
                         k => {
-                            // Mentioned before it's used below, so that `b.f` there is what
-                            // `v(b)` holds.
-                            if false {
-                                let never: T = @impossible
-                                match never {
-                                    v(b) => {},
-                                    _ => {},
-                                }
-                            }
                             let variant_name = @name(v)
                             let mut count: usize = 0
                             let mut numbered = false
@@ -430,7 +409,29 @@ mod trait Fill {
                                 }
                                 d.end_tuple()?
                             } else if count > 0 {
-                                fail Error::new("`{variant_name}` has named fields, which the derive can't read")
+                                let mut fields: List<string> = List::empty()
+                                @for f in v {
+                                    fields.push(@name(f))
+                                }
+                                d.begin_struct(&variant_name, fields.as_slice())?
+                                loop {
+                                    match d.next_field()? {
+                                        End => break
+                                        Unknown(key) => skip_unknown(&key, d)?
+                                        Known(i) => {
+                                            let mut at: usize = 0
+                                            @for f in v {
+                                                if i == at {
+                                                    read_named(&mut b.f, &@name(f), d)?
+                                                }
+                                                at += 1
+                                            }
+                                        }
+                                    }
+                                }
+                                @for f in v {
+                                    missing_named(&mut b.f, &@name(f))?
+                                }
                             }
                             d.end_variant()?
                             @for f in v {
@@ -449,12 +450,7 @@ mod trait Fill {
             loop {
                 match d.next_field()? {
                     End => break
-                    Unknown(key) => {
-                        match d.skip_value() {
-                            fail Error { message, steps } => fail Error::in_field(message, steps, &key)
-                            _ => {}
-                        }
-                    }
+                    Unknown(key) => skip_unknown(&key, d)?
                     Known(i) => {
                         @for (k, f) in T {
                             if i == k {

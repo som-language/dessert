@@ -32,17 +32,6 @@
 //!   what it holds (one value as it is, several as a tuple, named ones as a struct), then
 //!   `end_variant`.
 //!
-//! **What the derive can't do, in the compiler as it is** (`derive.som` says why):
-//!
-//! - *Reading* an enum, which has to *make* a variant, works only for an enum written in this
-//!   library's own module: a derive can't name another module's variants. Anywhere else the
-//!   compiler stops with `checked programs are fully resolved`. Writing one (`@Serialize`)
-//!   works everywhere. Until that's fixed, an enum in a program is read by an `impl` by
-//!   hand: `d.variant(&"Shape", &names)?` says which variant it is, `d.variant_data(true)?`
-//!   that it holds something, then its value is read and `d.end_variant()?` closes it.
-//! - *Reading* a variant that has named fields (`Rect { w: f32, h: f32 }`) can't be derived at
-//!   all, in any module. Hold a struct in a tuple variant instead, `Rect(Size)`, which is
-//!   written and read the same way.
 //! - There are no tuple structs in som, so a tuple (`(i32, string)`, up to four) is the only
 //!   unnamed shape; it is written as `begin_tuple`, and so is an array.
 //! - `i128` and `u128` are not written or read.

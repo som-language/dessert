@@ -584,9 +584,8 @@ impl Deserialize for Hand {
     }
 }
 
-/// Only written: a variant with named fields can't be read by the derive.
-@Serialize
-enum Figure { Dot, Rect { w: i32, h: i32 }, Tri(i32, i32, i32) }
+@Dessert
+enum Figure { Dot, Rect { w: i32, h: i32 }, Tri(i32, i32, i32), Star { name: string, size: f32?, at: Point } }
 
 // ---- helpers -----------------------------------------------------------------------------
 
@@ -1650,4 +1649,30 @@ fn a_format_is_told_the_names_of_types_without_their_modules() {
         _ => {}
     }
     assert_eq(*nth(&shapes.names, 0), string::from("Shape"), "an enum's name")
+}
+
+fn figure(text: string) -> Figure!Error = Text::read(&text)
+
+@test
+fn an_enum_with_named_fields() {
+    match through_binary(&Figure::Star { name: "sun", size: 2.0, at: Point { x: 3, y: 4 } }) {
+        Star { name, size, at } => {
+            assert_eq(name, "sun", "name")
+            assert_eq(size else 0.0, 2.0, "size")
+            assert_eq(at.y, 4, "at.y")
+        }
+        _ => @fail "not a star"
+    }
+    // In another order, one it doesn't have among them, and an optional left out.
+    match figure("{{\"Star\": {{at: {{x: 1, y: 2}}, colour: 5, name: \"moon\"}}}}") {
+        fail e => @fail "{e}"
+        Star { name, size, at } => {
+            assert_eq(name, "moon", "name")
+            assert(size == none)
+            assert_eq(at.x, 1, "at.x")
+        }
+        _ => @fail "not a star"
+    }
+    assert_fails(figure("{{\"Rect\": {{w: 1}}}}"), "missing field `h`")
+    assert_fails(figure("{{\"Rect\": {{w: 1, w: 2, h: 3}}}}"), "field `w` is given twice")
 }
