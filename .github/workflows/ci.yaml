@@ -11,3 +11,4 @@ jobs:
     uses: som-language/.github/.github/workflows/package.yaml@main
     permissions:
       contents: write
+    secrets: inherit
