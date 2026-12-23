@@ -1,0 +1,143 @@
+version 0.1.0
+source binary.som f3f198130f567f91
+source derive.som 8b3164f2d7e74453
+source dessert.som ca226234a556a920
+source impls.som dafb3033735a46f7
+source tests.som fa31a1a04e9dfdaf
+struct Binary { .. }
+impl Binary {
+    fn to_bytes<T: Serialize>(value: &T) -> List<u8>!Error
+    fn from_bytes<T: Deserialize>(bytes: &[u8]) -> T!Error
+    fn from_bytes<T: Deserialize>(bytes: &List<u8>) -> T!Error
+}
+impl Serializer for Binary
+struct Error { message: string, .. }
+enum Segment { Field(string), Index(usize), Variant(string) }
+impl Error {
+    fn new(message: string) -> Error
+    fn expected(wanted: &string, found: &string) -> Error
+    fn doesnt_fit(value: &string, into: &string) -> Error
+    fn missing_field(name: &string) -> Error
+    fn duplicate_field(name: &string) -> Error
+    fn segments(&self) -> List<Segment>
+    fn path(&self) -> string
+}
+impl Display for Error
+enum Field { End, Known(usize), Unknown(string) }
+trait Serializer {
+    pub fn boolean(&mut self, v: bool) -> !Error
+    pub fn signed(&mut self, v: i64, bits: u32) -> !Error
+    pub fn unsigned(&mut self, v: u64, bits: u32) -> !Error
+    pub fn float32(&mut self, v: f32) -> !Error
+    pub fn float64(&mut self, v: f64) -> !Error
+    pub fn text(&mut self, v: &string) -> !Error
+    pub fn bytes(&mut self, v: &[u8]) -> !Error
+    pub fn absent(&mut self) -> !Error
+    pub fn present(&mut self) -> !Error
+    pub fn unit(&mut self) -> !Error
+    pub fn begin_struct(&mut self, name: &string, len: usize) -> !Error
+    pub fn field(&mut self, name: &string) -> !Error
+    pub fn end_struct(&mut self) -> !Error
+    pub fn begin_seq(&mut self, len: usize) -> !Error
+    pub fn end_seq(&mut self) -> !Error
+    pub fn begin_tuple(&mut self, len: usize) -> !Error
+    pub fn end_tuple(&mut self) -> !Error
+    pub fn element(&mut self) -> !Error
+    pub fn begin_map(&mut self, len: usize) -> !Error
+    pub fn map_key(&mut self) -> !Error
+    pub fn map_value(&mut self) -> !Error
+    pub fn end_map(&mut self) -> !Error
+    pub fn unit_variant(&mut self, enum_name: &string, variant: &string, index: usize) -> !Error
+    pub fn begin_variant(&mut self, enum_name: &string, variant: &string, index: usize) -> !Error
+    pub fn end_variant(&mut self) -> !Error
+}
+any Serializer
+trait Deserializer {
+    pub fn boolean(&mut self) -> bool!Error
+    pub fn signed(&mut self, bits: u32) -> i64!Error
+    pub fn unsigned(&mut self, bits: u32) -> u64!Error
+    pub fn float32(&mut self) -> f32!Error
+    pub fn float64(&mut self) -> f64!Error
+    pub fn text(&mut self) -> string!Error
+    pub fn bytes(&mut self) -> List<u8>!Error
+    pub fn option(&mut self) -> bool!Error
+    pub fn unit(&mut self) -> !Error
+    pub fn begin_struct(&mut self, name: &string, fields: &[string]) -> !Error
+    pub fn next_field(&mut self) -> Field!Error
+    pub fn skip_value(&mut self) -> !Error
+    pub fn begin_seq(&mut self) -> usize?!Error
+    pub fn next_element(&mut self) -> bool!Error
+    pub fn begin_tuple(&mut self, len: usize) -> !Error
+    pub fn tuple_element(&mut self) -> !Error
+    pub fn end_tuple(&mut self) -> !Error
+    pub fn begin_map(&mut self) -> usize?!Error
+    pub fn next_key(&mut self) -> bool!Error
+    pub fn map_value(&mut self) -> !Error
+    pub fn variant(&mut self, enum_name: &string, variants: &[string]) -> usize!Error
+    pub fn variant_data(&mut self, has_data: bool) -> !Error
+    pub fn end_variant(&mut self) -> !Error
+}
+any Deserializer
+trait Serialize {
+    pub fn serialize<S: Serializer>(&self, s: &mut S) -> !Error
+}
+trait Deserialize {
+    pub fn deserialize<D: Deserializer>(d: &mut D) -> Self!Error
+    pub fn missing() -> Self!Error = …
+}
+attribute Dessert
+attribute Serialize
+attribute Deserialize
+struct Bytes { data: List<u8> }
+impl Bytes {
+    fn of(from: &[u8]) -> Bytes
+}
+impl Serialize for bool
+impl Deserialize for bool
+impl Serialize for u8
+impl Deserialize for u8
+impl Serialize for u16
+impl Deserialize for u16
+impl Serialize for u32
+impl Deserialize for u32
+impl Serialize for u64
+impl Deserialize for u64
+impl Serialize for i8
+impl Deserialize for i8
+impl Serialize for i16
+impl Deserialize for i16
+impl Serialize for i32
+impl Deserialize for i32
+impl Serialize for i64
+impl Deserialize for i64
+impl Serialize for usize
+impl Deserialize for usize
+impl Serialize for isize
+impl Deserialize for isize
+impl Serialize for f32
+impl Deserialize for f32
+impl Serialize for f64
+impl Deserialize for f64
+impl Serialize for string
+impl Deserialize for string
+impl Serialize for ()
+impl Deserialize for ()
+impl<T: Serialize> Serialize for &T
+impl Serialize for Bytes
+impl Deserialize for Bytes
+impl<T: Serialize> Serialize for List<T>
+impl<T: Deserialize> Deserialize for List<T>
+impl<T: Serialize> Serialize for T?
+impl<T: Deserialize> Deserialize for T?
+impl<T: Serialize, N: usize> Serialize for [T; N]
+impl<T: Deserialize, N: usize> Deserialize for [T; N]
+impl<K: Serialize + Eq + Hash, V: Serialize> Serialize for Map<K, V>
+impl<K: Deserialize + Eq + Hash, V: Deserialize> Deserialize for Map<K, V>
+impl<N0, N1, A: Serialize, B: Serialize> Serialize for Tuple2<N0, N1, A, B>
+impl<N0, N1, N2, A: Serialize, B: Serialize, C: Serialize> Serialize for Tuple3<N0, N1, N2, A, B, C>
+impl<N0, N1, N2, N3, A: Serialize, B: Serialize, C: Serialize, E: Serialize> Serialize for Tuple4<N0, N1, N2, N3, A, B, C, E>
+impl<A: Deserialize, B: Deserialize> Deserialize for Tuple2<(), (), A, B>
+impl<A: Deserialize, B: Deserialize, C: Deserialize> Deserialize for Tuple3<(), (), (), A, B, C>
+impl<A: Deserialize, B: Deserialize, C: Deserialize, E: Deserialize> Deserialize for Tuple4<(), (), (), (), A, B, C, E>
+impl Serialize for char
+impl Deserialize for char
