@@ -283,7 +283,7 @@ pub trait Deserializer {
     pub fn float32(&mut self) -> f32!Error
     pub fn float64(&mut self) -> f64!Error
     pub fn text(&mut self) -> string!Error
-    pub fn bytes(&mut self) -> List<u8> !Error
+    pub fn bytes(&mut self) -> List<u8>!Error
     /// Whether an optional has a value. If it does, the value is read next.
     pub fn option(&mut self) -> bool!Error
     pub fn unit(&mut self) -> !Error
@@ -314,12 +314,14 @@ pub trait Deserializer {
     pub fn end_variant(&mut self) -> !Error
 }
 
-/// A value that can be written to any `Serializer`.
+/// A value that can be written to any `Serializer`: `@Serialize` above a struct or an enum makes it one.
+@attribute(Struct | Enum)
 pub trait Serialize {
     pub fn serialize<S: Serializer>(&self, s: &mut S) -> !Error
 }
 
-/// A value that can be read from any `Deserializer`.
+/// A value that can be read from any `Deserializer`: `@Deserialize` above a struct or an enum makes it one.
+@attribute(Struct | Enum)
 pub trait Deserialize {
     pub fn deserialize<D: Deserializer>(d: &mut D) -> Self!Error
 
@@ -329,11 +331,8 @@ pub trait Deserialize {
 }
 
 /// `@Dessert` above a struct or an enum: `Serialize` and `Deserialize` both.
-pub attribute Dessert
-/// `@Serialize` above a struct or an enum.
-pub attribute Serialize
-/// `@Deserialize` above a struct or an enum.
-pub attribute Deserialize
+@attribute(Struct | Enum)
+pub struct Dessert {}
 
 /// A list of bytes written as bytes, `Serializer::bytes`, rather than as a list of numbers:
 /// a `List<u8>` can't be, since it is a list of `u8` and is written as one.

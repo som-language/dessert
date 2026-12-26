@@ -357,7 +357,7 @@ impl Deserializer for TextIn {
 
     fn text(&mut self) -> string!Error = .quoted("a string")
 
-    fn bytes(&mut self) -> List<u8> !Error {
+    fn bytes(&mut self) -> List<u8>!Error {
         .expect(91, "an array")?
         .counts.push(0)
         let mut data: List<u8> = List::empty()
@@ -628,7 +628,7 @@ fn pair_of_ints(text: string) -> (i32, string)! = Text::read(&unpure(text))
 
 fn array_of_three(text: string) -> [i32; 3]! = Text::read(&unpure(text))
 
-fn counts(text: string) -> Map<string, i32> ! = Text::read(&unpure(text))
+fn counts(text: string) -> Map<string, i32>! = Text::read(&unpure(text))
 
 fn point_binary(bytes: &[u8]) -> Point! = Binary::from_bytes(bytes)
 
@@ -636,7 +636,7 @@ fn named_binary(bytes: &[u8]) -> Named! = Binary::from_bytes(bytes)
 
 fn shape_binary(bytes: &[u8]) -> Shape! = Binary::from_bytes(bytes)
 
-fn strings_binary(bytes: &[u8]) -> List<string> ! = Binary::from_bytes(bytes)
+fn strings_binary(bytes: &[u8]) -> List<string>! = Binary::from_bytes(bytes)
 
 fn text_binary(bytes: &[u8]) -> string! = Binary::from_bytes(bytes)
 
@@ -679,7 +679,7 @@ fn call_site_shape() = match call_site() {
     _ => {}
 }
 
-fn call_site() -> !{
+fn call_site() -> ! {
     let config = Point { x: 5, y: -6 }
     let bytes = Binary::to_bytes(&config)?
     let again: Point = Binary::from_bytes(&bytes)?
@@ -1210,7 +1210,7 @@ fn binary_failure_says_where_in_the_value() {
     }
 }
 
-fn points_binary(bytes: &[u8]) -> List<Point> ! = Binary::from_bytes(bytes)
+fn points_binary(bytes: &[u8]) -> List<Point>! = Binary::from_bytes(bytes)
 
 // ---- the self-describing text format -------------------------------------------------------
 
@@ -1372,7 +1372,7 @@ fn text_a_failure_three_levels_deep_through_a_list_index() {
     }
 }
 
-fn points_text(text: string) -> List<Point> ! = Text::read(&unpure(text))
+fn points_text(text: string) -> List<Point>! = Text::read(&unpure(text))
 
 @test
 fn text_narrowing_says_what_doesnt_fit() {
@@ -1395,7 +1395,7 @@ fn text_narrowing_says_what_doesnt_fit() {
     assert_fails(bytes_text("[1, 2, 256]"), "[2]: 256 doesn't fit in a u8")
 }
 
-fn bytes_text(text: string) -> List<u8> ! = Text::read(&unpure(text))
+fn bytes_text(text: string) -> List<u8>! = Text::read(&unpure(text))
 
 @test
 fn text_enum_variants() {
@@ -1574,7 +1574,7 @@ fn holds_text(text: string) -> Holds! = Text::read(&unpure(text))
 
 fn strings_array(text: string) -> [string; 3]! = Text::read(&unpure(text))
 
-fn strings_list(text: string) -> List<string> ! = Text::read(&unpure(text))
+fn strings_list(text: string) -> List<string>! = Text::read(&unpure(text))
 
 @test
 fn a_generic_enum_and_a_hand_written_field() {

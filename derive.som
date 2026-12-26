@@ -74,7 +74,7 @@ mod trait Fill {
 }
 
 /// `@Serialize`: the variants of an enum, and the fields of a struct.
-@for T in @attribute(Serialize) {
+@for T in @Serialize {
     @if T: Enum {
         impl Serialize for T where T: @fields Serialize {
             fn serialize<S: Serializer>(&self, s: &mut S) -> !Error {
@@ -140,7 +140,7 @@ mod trait Fill {
 }
 
 /// `@Deserialize`.
-@for T in @attribute(Deserialize) {
+@for T in @Deserialize {
     @if T: Enum {
         impl Deserialize for T where T: @fields Deserialize {
             fn deserialize<D: Deserializer>(d: &mut D) -> T!Error {
@@ -292,7 +292,7 @@ mod trait Fill {
 }
 
 /// `@Dessert`: both.
-@for T in @attribute(Dessert) {
+@for T in @Dessert {
     @if T: Enum {
         impl Serialize for T where T: @fields Serialize {
             fn serialize<S: Serializer>(&self, s: &mut S) -> !Error {

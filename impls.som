@@ -249,7 +249,7 @@ impl<T: Serialize> Serialize for List<T> {
 }
 
 impl<T: Deserialize> Deserialize for List<T> {
-    fn deserialize<D: Deserializer>(d: &mut D) -> List<T> !Error {
+    fn deserialize<D: Deserializer>(d: &mut D) -> List<T>!Error {
         let known = d.begin_seq()?
         let mut list: List<T> = List::with_capacity(known else 0)
         let mut at: usize = 0
@@ -350,7 +350,7 @@ impl<K: Serialize + Eq + Hash, V: Serialize> Serialize for Map<K, V> {
 
 /// A key given twice is an error, not the last one winning.
 impl<K: Deserialize + Eq + Hash, V: Deserialize> Deserialize for Map<K, V> {
-    fn deserialize<D: Deserializer>(d: &mut D) -> Map<K, V> !Error {
+    fn deserialize<D: Deserializer>(d: &mut D) -> Map<K, V>!Error {
         let known = d.begin_map()?
         let mut map: Map<K, V> = Map::with_capacity(known else 0)
         let mut at: usize = 0
@@ -407,7 +407,7 @@ mod fn read_tuple<F: Deserialize, D: Deserializer>(at: usize, d: &mut D) -> F!Er
 }
 
 impl<A: Deserialize, B: Deserialize> Deserialize for Tuple2<(), (), A, B> {
-    fn deserialize<D: Deserializer>(d: &mut D) -> Tuple2<(), (), A, B> !Error {
+    fn deserialize<D: Deserializer>(d: &mut D) -> Tuple2<(), (), A, B>!Error {
         d.begin_tuple(2)?
         let a: A = read_tuple(0, d)?
         let b: B = read_tuple(1, d)?
@@ -417,7 +417,7 @@ impl<A: Deserialize, B: Deserialize> Deserialize for Tuple2<(), (), A, B> {
 }
 
 impl<A: Deserialize, B: Deserialize, C: Deserialize> Deserialize for Tuple3<(), (), (), A, B, C> {
-    fn deserialize<D: Deserializer>(d: &mut D) -> Tuple3<(), (), (), A, B, C> !Error {
+    fn deserialize<D: Deserializer>(d: &mut D) -> Tuple3<(), (), (), A, B, C>!Error {
         d.begin_tuple(3)?
         let a: A = read_tuple(0, d)?
         let b: B = read_tuple(1, d)?
@@ -428,7 +428,7 @@ impl<A: Deserialize, B: Deserialize, C: Deserialize> Deserialize for Tuple3<(), 
 }
 
 impl<A: Deserialize, B: Deserialize, C: Deserialize, E: Deserialize> Deserialize for Tuple4<(), (), (), (), A, B, C, E> {
-    fn deserialize<D: Deserializer>(d: &mut D) -> Tuple4<(), (), (), (), A, B, C, E> !Error {
+    fn deserialize<D: Deserializer>(d: &mut D) -> Tuple4<(), (), (), (), A, B, C, E>!Error {
         d.begin_tuple(4)?
         let a: A = read_tuple(0, d)?
         let b: B = read_tuple(1, d)?

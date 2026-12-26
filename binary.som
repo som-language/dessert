@@ -43,7 +43,7 @@ struct BinaryReader {
 
 impl Binary {
     /// `value`, as bytes.
-    pub fn to_bytes<T: Serialize>(value: &T) -> List<u8> !Error {
+    pub fn to_bytes<T: Serialize>(value: &T) -> List<u8>!Error {
         let mut writer = Binary { out: List::empty() }
         Serialize::serialize(value, &mut writer)?
         writer.out
@@ -274,7 +274,7 @@ impl Deserializer for BinaryReader {
         string::from_bytes(got)
     }
 
-    fn bytes(&mut self) -> List<u8> !Error {
+    fn bytes(&mut self) -> List<u8>!Error {
         let n = .read_length(&"bytes")?
         let got = .take(n)?
         let mut data: List<u8> = List::with_capacity(n)
