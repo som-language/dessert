@@ -46,7 +46,7 @@ mod fn read_field<F: Deserialize, D: Deserializer>(
     d: &mut D
 ) -> !Error = match F::deserialize(d) {
     fail Error { message, steps } => fail Error::in_field(message, steps, name)
-    value => (slot as *F).put(0, value)
+    value => (slot as *F).put(value)
 }
 
 /// Reads a `F` from `d` as element `at`.
@@ -84,7 +84,7 @@ mod fn write_tuple_element<V: Serialize, S: Serializer>(value: &V, at: usize, s:
 /// What a missing field of type `F` is, said as in field `name` when it isn't anything.
 mod fn missing_field<F: Deserialize>(slot: &mut F, name: &string) -> !Error = match F::missing() {
     fail _ => fail Error::missing_field(name)
-    value => (slot as *F).put(0, value)
+    value => (slot as *F).put(value)
 }
 
 /// Reads and throws away the value of a field called `key`, which the type has none of.
@@ -114,7 +114,7 @@ mod fn missing_named<F: Deserialize>(slot: &mut (F?), name: &string) -> !Error {
 }
 
 /// What `slot` holds, taken out of it, leaving nothing there to drop.
-mod fn take_field<F>(slot: &mut F) -> F = (slot as *F).take(0)
+mod fn take_field<F>(slot: &mut F) -> F = (slot as *F).take()
 
 impl Serialize for bool {
     fn serialize<S: Serializer>(&self, s: &mut S) -> !Error = s.boolean(*self)
@@ -317,7 +317,7 @@ impl<T: Deserialize, N: usize> Deserialize for [T; N] {
                 }
                 value => {
                     let item: T = value
-                    (&mut array[i] as *T).put(0, item)
+                    (&mut array[i] as *T).put(item)
                     read += 1
                 }
             }

@@ -191,7 +191,7 @@ fn segment_of(step: &string) -> Segment {
 
 impl Display for Error {
     prop display_len: usize = .to_text().len
-    fn display(&self, to: *u8) = .to_text().display(to)
+    fn display(&self, to: *[u8]) = .to_text().display(to)
 }
 
 impl Error {

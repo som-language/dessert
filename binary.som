@@ -102,7 +102,10 @@ impl BinaryReader {
         }
         let start = .at
         .at += n
-        (.data.at(start) as *u8).view(n)
+        let bytes = .data.many(.len)
+        if start + n > .len @impossible
+        let part = bytes.part(start, n)
+        part.view(n)
     }
 
     /// The next byte.
@@ -155,22 +158,22 @@ impl BinaryReader {
 /// The bytes of an `f32`.
 mod fn bits_of_f32(v: f32) -> u32 {
     let mut copy = v
-    (&mut copy as *u32).take(0)
+    (&mut copy as *u32).take()
 }
 
 mod fn f32_of_bits(bits: u32) -> f32 {
     let mut copy = bits
-    (&mut copy as *f32).take(0)
+    (&mut copy as *f32).take()
 }
 
 mod fn bits_of_f64(v: f64) -> u64 {
     let mut copy = v
-    (&mut copy as *u64).take(0)
+    (&mut copy as *u64).take()
 }
 
 mod fn f64_of_bits(bits: u64) -> f64 {
     let mut copy = bits
-    (&mut copy as *f64).take(0)
+    (&mut copy as *f64).take()
 }
 
 impl Serializer for Binary {
