@@ -43,12 +43,12 @@ mod struct Seen {
 }
 
 impl Seen {
-    mod fn new(count: usize) -> Seen {
+    mod fn new(count: usize) -> Self {
         let mut flags: List<bool> = List::with_capacity(count)
         for _ in 0..count {
             flags.push(false)
         }
-        Seen { flags }
+        Self { flags }
     }
 
     mod fn has(&self, field: usize) -> bool {
@@ -67,7 +67,7 @@ impl Seen {
 /// dropping what was read if the rest fails.
 mod trait Fill {
     /// Reads the fields of the struct `d` is at, to its end, then makes what is missing.
-    fn fill<D: Deserializer>(value: &mut Self, seen: &mut Seen, d: &mut D) -> !Error
+    fn fill<D is Deserializer>(value: &mut Self, seen: &mut Seen, d: &mut D) -> !Error
 
     /// Drops the fields of `value` that were read.
     fn drop_read(value: &mut Self, seen: &Seen)
@@ -75,9 +75,9 @@ mod trait Fill {
 
 /// `@Serialize`: the variants of an enum, and the fields of a struct.
 @for T in @Serialize {
-    @if T: Enum {
-        impl Serialize for T where T: @fields Serialize {
-            fn serialize<S: Serializer>(&self, s: &mut S) -> !Error {
+    @if T is Enum {
+        impl Serialize for T where T is @fields Serialize {
+            fn serialize<S is Serializer>(&self, s: &mut S) -> !Error {
                 let enum_name = short_name<T>()
                 match self {
                     @for (k, v) in T {
@@ -98,13 +98,13 @@ mod trait Fill {
                             s.begin_variant(&enum_name, &variant_name, k)?
                             if numbered && count == 1 {
                                 @for f in v {
-                                    write_variant(&b.f, &variant_name, s)?
+                                    dessert::write_variant(&b.f, &variant_name, s)?
                                 }
                             } else if numbered {
                                 s.begin_tuple(count)?
                                 let mut at: usize = 0
                                 @for f in v {
-                                    write_tuple_element(&b.f, at, s)?
+                                    dessert::write_tuple_element(&b.f, at, s)?
                                     at += 1
                                 }
                                 s.end_tuple()?
@@ -112,7 +112,7 @@ mod trait Fill {
                                 s.begin_struct(&variant_name, count)?
                                 @for f in v {
                                     s.field(&@name(f))?
-                                    write_field(&b.f, &@name(f), s)?
+                                    dessert::write_field(&b.f, &@name(f), s)?
                                 }
                                 s.end_struct()?
                             }
@@ -123,8 +123,8 @@ mod trait Fill {
             }
         }
     }
-    impl Serialize for T where T: @fields Serialize {
-        fn serialize<S: Serializer>(&self, s: &mut S) -> !Error {
+    impl Serialize for T where T is @fields Serialize {
+        fn serialize<S is Serializer>(&self, s: &mut S) -> !Error {
             let mut count: usize = 0
             @for f in T {
                 count += 1
@@ -132,7 +132,7 @@ mod trait Fill {
             s.begin_struct(&short_name<T>(), count)?
             @for f in T {
                 s.field(&@name(f))?
-                write_field(&self.f, &@name(f), s)?
+                dessert::write_field(&self.f, &@name(f), s)?
             }
             s.end_struct()
         }
@@ -141,9 +141,9 @@ mod trait Fill {
 
 /// `@Deserialize`.
 @for T in @Deserialize {
-    @if T: Enum {
-        impl Deserialize for T where T: @fields Deserialize {
-            fn deserialize<D: Deserializer>(d: &mut D) -> T!Error {
+    @if T is Enum {
+        impl Deserialize for T where T is @fields Deserialize {
+            fn deserialize<D is Deserializer>(d: &mut D) -> T!Error {
                 let enum_name = short_name<T>()
                 let mut names: List<string> = List::empty()
                 let mut at: usize = 0
@@ -184,13 +184,13 @@ mod trait Fill {
                             }
                             if numbered && count == 1 {
                                 @for f in v {
-                                    read_only(&mut b.f, &variant_name, d)?
+                                    dessert::read_only(&mut b.f, &variant_name, d)?
                                 }
                             } else if numbered {
                                 d.begin_tuple(count)?
                                 let mut at: usize = 0
                                 @for f in v {
-                                    read_tuple_element(&mut b.f, at, d)?
+                                    dessert::read_tuple_element(&mut b.f, at, d)?
                                     at += 1
                                 }
                                 d.end_tuple()?
@@ -203,12 +203,12 @@ mod trait Fill {
                                 loop {
                                     match d.next_field()? {
                                         End => break
-                                        Unknown(key) => skip_unknown(&key, d)?
+                                        Unknown(key) => dessert::skip_unknown(&key, d)?
                                         Known(i) => {
                                             let mut at: usize = 0
                                             @for f in v {
                                                 if i == at {
-                                                    read_named(&mut b.f, &@name(f), d)?
+                                                    dessert::read_named(&mut b.f, &@name(f), d)?
                                                 }
                                                 at += 1
                                             }
@@ -216,7 +216,7 @@ mod trait Fill {
                                     }
                                 }
                                 @for f in v {
-                                    missing_named(&mut b.f, &@name(f))?
+                                    dessert::missing_named(&mut b.f, &@name(f))?
                                 }
                             }
                             d.end_variant()?
@@ -232,18 +232,18 @@ mod trait Fill {
         }
     }
     impl Fill for T {
-        fn fill<D: Deserializer>(value: &mut T, seen: &mut Seen, d: &mut D) -> !Error {
+        fn fill<D is Deserializer>(value: &mut T, seen: &mut Seen, d: &mut D) -> !Error {
             loop {
                 match d.next_field()? {
                     End => break
-                    Unknown(key) => skip_unknown(&key, d)?
+                    Unknown(key) => dessert::skip_unknown(&key, d)?
                     Known(i) => {
                         @for (k, f) in T {
                             if i == k {
                                 if seen.has(k) {
                                     fail Error::duplicate_field(&@name(f))
                                 }
-                                read_field(&mut value.f, &@name(f), d)?
+                                dessert::read_field(&mut value.f, &@name(f), d)?
                                 seen.set(k)
                             }
                         }
@@ -252,7 +252,7 @@ mod trait Fill {
             }
             @for (k, f) in T {
                 if !seen.has(k) {
-                    missing_field(&mut value.f, &@name(f))?
+                    dessert::missing_field(&mut value.f, &@name(f))?
                     seen.set(k)
                 }
             }
@@ -261,13 +261,13 @@ mod trait Fill {
         fn drop_read(value: &mut T, seen: &Seen) {
             @for (k, f) in T {
                 if seen.has(k) {
-                    drop(take_field(&mut value.f))
+                    drop(dessert::take_field(&mut value.f))
                 }
             }
         }
     }
-    impl Deserialize for T where T: @fields Deserialize + Fill {
-        fn deserialize<D: Deserializer>(d: &mut D) -> T!Error {
+    impl Deserialize for T where T is @fields Deserialize + Fill {
+        fn deserialize<D is Deserializer>(d: &mut D) -> T!Error {
             let mut names: List<string> = List::empty()
             @for f in T {
                 names.push(@name(f))
@@ -276,7 +276,7 @@ mod trait Fill {
             let mut seen = Seen::new(names.len)
             // Filled field by field with `put`, which drops nothing: the fields not read yet
             // hold nothing at all, so a failure drops only those that were.
-            fresh(out value)
+            dessert::fresh(out value)
             let mut value: T = value
             match Fill::fill(&mut value, &mut seen, d) {
                 fail e => {
@@ -293,9 +293,9 @@ mod trait Fill {
 
 /// `@Dessert`: both.
 @for T in @Dessert {
-    @if T: Enum {
-        impl Serialize for T where T: @fields Serialize {
-            fn serialize<S: Serializer>(&self, s: &mut S) -> !Error {
+    @if T is Enum {
+        impl Serialize for T where T is @fields Serialize {
+            fn serialize<S is Serializer>(&self, s: &mut S) -> !Error {
                 let enum_name = short_name<T>()
                 match self {
                     @for (k, v) in T {
@@ -316,13 +316,13 @@ mod trait Fill {
                             s.begin_variant(&enum_name, &variant_name, k)?
                             if numbered && count == 1 {
                                 @for f in v {
-                                    write_variant(&b.f, &variant_name, s)?
+                                    dessert::write_variant(&b.f, &variant_name, s)?
                                 }
                             } else if numbered {
                                 s.begin_tuple(count)?
                                 let mut at: usize = 0
                                 @for f in v {
-                                    write_tuple_element(&b.f, at, s)?
+                                    dessert::write_tuple_element(&b.f, at, s)?
                                     at += 1
                                 }
                                 s.end_tuple()?
@@ -330,7 +330,7 @@ mod trait Fill {
                                 s.begin_struct(&variant_name, count)?
                                 @for f in v {
                                     s.field(&@name(f))?
-                                    write_field(&b.f, &@name(f), s)?
+                                    dessert::write_field(&b.f, &@name(f), s)?
                                 }
                                 s.end_struct()?
                             }
@@ -341,8 +341,8 @@ mod trait Fill {
             }
         }
     }
-    impl Serialize for T where T: @fields Serialize {
-        fn serialize<S: Serializer>(&self, s: &mut S) -> !Error {
+    impl Serialize for T where T is @fields Serialize {
+        fn serialize<S is Serializer>(&self, s: &mut S) -> !Error {
             let mut count: usize = 0
             @for f in T {
                 count += 1
@@ -350,14 +350,14 @@ mod trait Fill {
             s.begin_struct(&short_name<T>(), count)?
             @for f in T {
                 s.field(&@name(f))?
-                write_field(&self.f, &@name(f), s)?
+                dessert::write_field(&self.f, &@name(f), s)?
             }
             s.end_struct()
         }
     }
-    @if T: Enum {
-        impl Deserialize for T where T: @fields Deserialize {
-            fn deserialize<D: Deserializer>(d: &mut D) -> T!Error {
+    @if T is Enum {
+        impl Deserialize for T where T is @fields Deserialize {
+            fn deserialize<D is Deserializer>(d: &mut D) -> T!Error {
                 let enum_name = short_name<T>()
                 let mut names: List<string> = List::empty()
                 let mut at: usize = 0
@@ -398,13 +398,13 @@ mod trait Fill {
                             }
                             if numbered && count == 1 {
                                 @for f in v {
-                                    read_only(&mut b.f, &variant_name, d)?
+                                    dessert::read_only(&mut b.f, &variant_name, d)?
                                 }
                             } else if numbered {
                                 d.begin_tuple(count)?
                                 let mut at: usize = 0
                                 @for f in v {
-                                    read_tuple_element(&mut b.f, at, d)?
+                                    dessert::read_tuple_element(&mut b.f, at, d)?
                                     at += 1
                                 }
                                 d.end_tuple()?
@@ -417,12 +417,12 @@ mod trait Fill {
                                 loop {
                                     match d.next_field()? {
                                         End => break
-                                        Unknown(key) => skip_unknown(&key, d)?
+                                        Unknown(key) => dessert::skip_unknown(&key, d)?
                                         Known(i) => {
                                             let mut at: usize = 0
                                             @for f in v {
                                                 if i == at {
-                                                    read_named(&mut b.f, &@name(f), d)?
+                                                    dessert::read_named(&mut b.f, &@name(f), d)?
                                                 }
                                                 at += 1
                                             }
@@ -430,7 +430,7 @@ mod trait Fill {
                                     }
                                 }
                                 @for f in v {
-                                    missing_named(&mut b.f, &@name(f))?
+                                    dessert::missing_named(&mut b.f, &@name(f))?
                                 }
                             }
                             d.end_variant()?
@@ -446,18 +446,18 @@ mod trait Fill {
         }
     }
     impl Fill for T {
-        fn fill<D: Deserializer>(value: &mut T, seen: &mut Seen, d: &mut D) -> !Error {
+        fn fill<D is Deserializer>(value: &mut T, seen: &mut Seen, d: &mut D) -> !Error {
             loop {
                 match d.next_field()? {
                     End => break
-                    Unknown(key) => skip_unknown(&key, d)?
+                    Unknown(key) => dessert::skip_unknown(&key, d)?
                     Known(i) => {
                         @for (k, f) in T {
                             if i == k {
                                 if seen.has(k) {
                                     fail Error::duplicate_field(&@name(f))
                                 }
-                                read_field(&mut value.f, &@name(f), d)?
+                                dessert::read_field(&mut value.f, &@name(f), d)?
                                 seen.set(k)
                             }
                         }
@@ -466,7 +466,7 @@ mod trait Fill {
             }
             @for (k, f) in T {
                 if !seen.has(k) {
-                    missing_field(&mut value.f, &@name(f))?
+                    dessert::missing_field(&mut value.f, &@name(f))?
                     seen.set(k)
                 }
             }
@@ -475,13 +475,13 @@ mod trait Fill {
         fn drop_read(value: &mut T, seen: &Seen) {
             @for (k, f) in T {
                 if seen.has(k) {
-                    drop(take_field(&mut value.f))
+                    drop(dessert::take_field(&mut value.f))
                 }
             }
         }
     }
-    impl Deserialize for T where T: @fields Deserialize + Fill {
-        fn deserialize<D: Deserializer>(d: &mut D) -> T!Error {
+    impl Deserialize for T where T is @fields Deserialize + Fill {
+        fn deserialize<D is Deserializer>(d: &mut D) -> T!Error {
             let mut names: List<string> = List::empty()
             @for f in T {
                 names.push(@name(f))
@@ -490,7 +490,7 @@ mod trait Fill {
             let mut seen = Seen::new(names.len)
             // Filled field by field with `put`, which drops nothing: the fields not read yet
             // hold nothing at all, so a failure drops only those that were.
-            fresh(out value)
+            dessert::fresh(out value)
             let mut value: T = value
             match Fill::fill(&mut value, &mut seen, d) {
                 fail e => {

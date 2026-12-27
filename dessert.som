@@ -96,21 +96,21 @@ impl Segment {
 
 impl Error {
     /// A failure with no path yet.
-    pub fn new(message: string) -> Error = Error { message, steps: "" }
+    pub fn new(message: string) -> Self = Self { message, steps: "" }
 
     /// `expected a number, found a string`: `wanted` and `found` each with its article.
-    pub fn expected(wanted: &string, found: &string) -> Error =
-    Error::new("expected {wanted}, found {found}")
+    pub fn expected(wanted: &string, found: &string) -> Self =
+    Self::new("expected {wanted}, found {found}")
 
     /// `257 doesn't fit in a u8`.
-    pub fn doesnt_fit(value: &string, into: &string) -> Error =
-    Error::new("{value} doesn't fit in a {into}")
+    pub fn doesnt_fit(value: &string, into: &string) -> Self =
+    Self::new("{value} doesn't fit in a {into}")
 
     /// `missing field `port``.
-    pub fn missing_field(name: &string) -> Error = Error::new("missing field `{name}`")
+    pub fn missing_field(name: &string) -> Self = Self::new("missing field `{name}`")
 
     /// `field `port` is given twice`.
-    pub fn duplicate_field(name: &string) -> Error = Error::new("field `{name}` is given twice")
+    pub fn duplicate_field(name: &string) -> Self = Self::new("field `{name}` is given twice")
 
     /// The path to the failure, as segments, outermost first.
     pub fn segments(&self) -> List<Segment> = segments_of(&.steps)
@@ -120,18 +120,18 @@ impl Error {
 
     /// This failure, one step further out: it happened in field `name` of what the caller is
     /// reading or writing.
-    mod fn in_field(message: &string, steps: &string, name: &string) -> Error =
-    Error::stepped(message, steps, "f{name}")
+    mod fn in_field(message: &string, steps: &string, name: &string) -> Self =
+    Self::stepped(message, steps, "f{name}")
 
     /// This failure, in element `at`.
-    mod fn in_index(message: &string, steps: &string, at: usize) -> Error =
-    Error::stepped(message, steps, "i{at}")
+    mod fn in_index(message: &string, steps: &string, at: usize) -> Self =
+    Self::stepped(message, steps, "i{at}")
 
     /// This failure, in what a variant holds.
-    mod fn in_variant(message: &string, steps: &string, name: &string) -> Error =
-    Error::stepped(message, steps, "v{name}")
+    mod fn in_variant(message: &string, steps: &string, name: &string) -> Self =
+    Self::stepped(message, steps, "v{name}")
 
-    fn stepped(message: &string, steps: &string, step: string) -> Error {
+    fn stepped(message: &string, steps: &string, step: string) -> Self {
         let mut all: List<u8> = List::with_capacity(step.len + steps.len + 1)
         for b in step.bytes {
             all.push(b)
@@ -140,7 +140,7 @@ impl Error {
         for b in steps.bytes {
             all.push(b)
         }
-        Error { message: Share::share(message), steps: string::from_bytes(all.as_slice()) }
+        Self { message: Share::share(message), steps: string::from_bytes(all.as_slice()) }
     }
 }
 
@@ -317,13 +317,13 @@ pub trait Deserializer {
 /// A value that can be written to any `Serializer`: `@Serialize` above a struct or an enum makes it one.
 @attribute(Struct | Enum)
 pub trait Serialize {
-    pub fn serialize<S: Serializer>(&self, s: &mut S) -> !Error
+    pub fn serialize<S is Serializer>(&self, s: &mut S) -> !Error
 }
 
 /// A value that can be read from any `Deserializer`: `@Deserialize` above a struct or an enum makes it one.
 @attribute(Struct | Enum)
 pub trait Deserialize {
-    pub fn deserialize<D: Deserializer>(d: &mut D) -> Self!Error
+    pub fn deserialize<D is Deserializer>(d: &mut D) -> Self!Error
 
     /// What a field of this type is when the input has none: a failure, unless the type has a
     /// natural absence (`T?` is `none`).
@@ -342,11 +342,11 @@ pub struct Bytes {
 
 impl Bytes {
     /// A copy of `from`.
-    pub fn of(from: &[u8]) -> Bytes {
+    pub fn of(from: &[u8]) -> Self {
         let mut data: List<u8> = List::with_capacity(from.len)
         for b in from {
             data.push(b)
         }
-        Bytes { data }
+        Self { data }
     }
 }

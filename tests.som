@@ -507,14 +507,14 @@ struct Text {}
 
 impl Text {
     /// `value` as text.
-    fn write<T: Serialize>(value: &T) -> string!Error {
+    fn write<T is Serialize>(value: &T) -> string!Error {
         let mut out = TextOut { out: List::empty(), firsts: List::empty(), names: List::empty() }
         Serialize::serialize(value, &mut out)?
         string::from_bytes(out.out.as_slice())
     }
 
     /// The value `text` is.
-    fn read<T: Deserialize>(text: &string) -> T!Error {
+    fn read<T is Deserialize>(text: &string) -> T!Error {
         let mut input = TextIn {
             src: Share::share(text)
             at: 0
@@ -574,13 +574,13 @@ struct Both { x: i32, label: string }
 struct Hand { x: i32 }
 
 impl Serialize for Hand {
-    fn serialize<S: Serializer>(&self, s: &mut S) -> !Error = s.signed(.x * 2, 32)
+    fn serialize<S is Serializer>(&self, s: &mut S) -> !Error = s.signed(.x * 2, 32)
 }
 
 impl Deserialize for Hand {
-    fn deserialize<D: Deserializer>(d: &mut D) -> Hand!Error {
+    fn deserialize<D is Deserializer>(d: &mut D) -> Self!Error {
         let v = d.signed(32)?
-        Hand { x: v as i32 / 2 }
+        Self { x: v as i32 / 2 }
     }
 }
 
@@ -590,25 +590,25 @@ enum Figure { Dot, Rect { w: i32, h: i32 }, Tri(i32, i32, i32), Star { name: str
 // ---- helpers -----------------------------------------------------------------------------
 
 /// `value` written in `Binary` and read back as a `T`.
-fn through_binary<T: Serialize + Deserialize>(value: &T) -> T {
+fn through_binary<T is Serialize + Deserialize>(value: &T) -> T {
     let bytes = Binary::to_bytes(value) else e => @fail "writing: {e}"
     let again: T = Binary::from_bytes(&bytes) else e => @fail "reading: {e}"
     again
 }
 
-fn bytes_of<T: Serialize>(value: &T) -> List<u8> {
+fn bytes_of<T is Serialize>(value: &T) -> List<u8> {
     let bytes = Binary::to_bytes(value) else e => @fail "writing: {e}"
     bytes
 }
 
-fn written<T: Serialize>(value: &T) -> string {
+fn written<T is Serialize>(value: &T) -> string {
     let text = Text::write(value) else e => @fail "writing text: {e}"
     text
 }
 
-fn bits32(v: f32) -> u32 = bits_of_f32(v)
+fn bits32(v: f32) -> u32 = dessert::bits_of_f32(v)
 
-fn bits64(v: f64) -> u64 = bits_of_f64(v)
+fn bits64(v: f64) -> u64 = dessert::bits_of_f64(v)
 
 fn point(text: string) -> Point! = Text::read(&unpure(text))
 
@@ -748,19 +748,19 @@ fn binary_floats() {
     assert(bits64(-0.0) != bits64(0.0), "-0.0 isn't 0.0 to the bits")
     assert_eq(bits32(through_binary(&(-0.0 as f32))), bits32(-0.0 as f32), "f32 -0.0")
     // Infinity, the largest and the smallest.
-    let biggest64 = f64_of_bits(0x7fef_ffff_ffff_ffff)
+    let biggest64 = dessert::f64_of_bits(0x7fef_ffff_ffff_ffff)
     assert_eq(through_binary(&biggest64), biggest64, "f64 max")
-    let infinity = f64_of_bits(0x7ff0_0000_0000_0000)
+    let infinity = dessert::f64_of_bits(0x7ff0_0000_0000_0000)
     assert_eq(through_binary(&infinity), infinity, "infinity")
-    let biggest32 = f32_of_bits(0x7f7f_ffff)
+    let biggest32 = dessert::f32_of_bits(0x7f7f_ffff)
     assert_eq(through_binary(&biggest32), biggest32, "f32 max")
     // A NaN, with a payload, as it was.
-    let nan64 = f64_of_bits(0x7ff8_dead_beef_0001)
+    let nan64 = dessert::f64_of_bits(0x7ff8_dead_beef_0001)
     assert(nan64 != nan64, "that is a NaN")
     assert_eq(bits64(through_binary(&nan64)), 0x7ff8_dead_beef_0001, "NaN payload of an f64")
-    let nan32 = f32_of_bits(0x7fc0_1234)
+    let nan32 = dessert::f32_of_bits(0x7fc0_1234)
     assert_eq(bits32(through_binary(&nan32)), 0x7fc0_1234, "NaN payload of an f32")
-    let negative_nan = f64_of_bits(0xfff8_0000_0000_0000)
+    let negative_nan = dessert::f64_of_bits(0xfff8_0000_0000_0000)
     assert_eq(bits64(through_binary(&negative_nan)), 0xfff8_0000_0000_0000, "negative NaN")
 }
 
@@ -1354,13 +1354,13 @@ fn text_a_failure_three_levels_deep_through_a_list_index() {
     // The same failure as data.
     match doc(text) {
         fail Error { message, steps } => {
-            let segments = segments_of(steps)
+            let segments = dessert::segments_of(steps)
             assert_eq(
                 describe(&segments)
                 "field meshes, index 2, field primitives, index 0, field mode"
                 "the steps, as data"
             )
-            assert_eq(path_of(steps), "meshes[2].primitives[0].mode", "the path")
+            assert_eq(dessert::path_of(steps), "meshes[2].primitives[0].mode", "the path")
             assert(message.contains(&"expected a number"), "the message has no path in it")
         }
         _ => @fail "should fail"

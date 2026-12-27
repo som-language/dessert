@@ -43,15 +43,15 @@ struct BinaryReader {
 
 impl Binary {
     /// `value`, as bytes.
-    pub fn to_bytes<T: Serialize>(value: &T) -> List<u8>!Error {
-        let mut writer = Binary { out: List::empty() }
+    pub fn to_bytes<T is Serialize>(value: &T) -> List<u8>!Error {
+        let mut writer = Self { out: List::empty() }
         Serialize::serialize(value, &mut writer)?
         writer.out
     }
 
     /// The value `bytes` holds. All of `bytes` has to be that value: bytes left over are an
     /// `Error`. The type to read is the one the result is given, `let x: Config = …`.
-    pub fn from_bytes<T: Deserialize>(bytes: &[u8]) -> T!Error {
+    pub fn from_bytes<T is Deserialize>(bytes: &[u8]) -> T!Error {
         let mut reader = BinaryReader { data: bytes as *u8, len: bytes.len, at: 0, frames: List::empty() }
         let value: T = T::deserialize(&mut reader)?
         if reader.at != reader.len {
@@ -61,7 +61,7 @@ impl Binary {
     }
 
     /// `from_bytes` of a list's bytes, what `to_bytes` gives.
-    pub fn from_bytes<T: Deserialize>(bytes: &List<u8>) -> T!Error = Binary::from_bytes(bytes.as_slice())
+    pub fn from_bytes<T is Deserialize>(bytes: &List<u8>) -> T!Error = Self::from_bytes(bytes.as_slice())
 
     fn push(&mut self, b: u8) = .out.push(b)
 
