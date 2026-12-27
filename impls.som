@@ -207,7 +207,7 @@ impl Serialize for string {
 }
 
 impl Deserialize for string {
-    fn deserialize<D is Deserializer>(d: &mut D) -> string!Error = d.text()
+    fn deserialize<D is Deserializer>(d: &mut D) -> Self!Error = d.text()
 }
 
 impl Serialize for () {
@@ -229,13 +229,13 @@ impl Serialize for Bytes {
 }
 
 impl Deserialize for Bytes {
-    fn deserialize<D is Deserializer>(d: &mut D) -> Bytes!Error {
+    fn deserialize<D is Deserializer>(d: &mut D) -> Self!Error {
         let data = d.bytes()?
-        Bytes { data }
+        Self { data }
     }
 }
 
-impl<T is Serialize> Serialize for List<T> {
+impl Serialize for List where T is Serialize {
     fn serialize<S is Serializer>(&self, s: &mut S) -> !Error {
         s.begin_seq(.len)?
         let mut at: usize = 0
@@ -248,7 +248,7 @@ impl<T is Serialize> Serialize for List<T> {
     }
 }
 
-impl<T is Deserialize> Deserialize for List<T> {
+impl Deserialize for List where T is Deserialize {
     fn deserialize<D is Deserializer>(d: &mut D) -> Self!Error {
         let known = d.begin_seq()?
         let mut list: Self = List::with_capacity(known else 0)
@@ -333,7 +333,7 @@ mod fn fresh<X>(_x: &mut X) {}
 
 /// A map is its entries, key then value, in the order it keeps them. A failure in one says which
 /// by its place, as in a list.
-impl<K is Serialize + Eq + Hash, V is Serialize> Serialize for Map<K, V> {
+impl Serialize for Map where K is Serialize + Eq + Hash, V is Serialize {
     fn serialize<S is Serializer>(&self, s: &mut S) -> !Error {
         s.begin_map(.len)?
         let mut at: usize = 0
@@ -349,7 +349,7 @@ impl<K is Serialize + Eq + Hash, V is Serialize> Serialize for Map<K, V> {
 }
 
 /// A key given twice is an error, not the last one winning.
-impl<K is Deserialize + Eq + Hash, V is Deserialize> Deserialize for Map<K, V> {
+impl Deserialize for Map where K is Deserialize + Eq + Hash, V is Deserialize {
     fn deserialize<D is Deserializer>(d: &mut D) -> Self!Error {
         let known = d.begin_map()?
         let mut map: Self = Map::with_capacity(known else 0)
@@ -370,7 +370,7 @@ impl<K is Deserialize + Eq + Hash, V is Deserialize> Deserialize for Map<K, V> {
     }
 }
 
-impl<N0, N1, A is Serialize, B is Serialize> Serialize for Tuple2<N0, N1, A, B> {
+impl Serialize for Tuple2 where A is Serialize, B is Serialize {
     fn serialize<S is Serializer>(&self, s: &mut S) -> !Error {
         s.begin_tuple(2)?
         write_tuple_element(&self[0], 0, s)?
@@ -379,7 +379,7 @@ impl<N0, N1, A is Serialize, B is Serialize> Serialize for Tuple2<N0, N1, A, B> 
     }
 }
 
-impl<N0, N1, N2, A is Serialize, B is Serialize, C is Serialize> Serialize for Tuple3<N0, N1, N2, A, B, C> {
+impl Serialize for Tuple3 where A is Serialize, B is Serialize, C is Serialize {
     fn serialize<S is Serializer>(&self, s: &mut S) -> !Error {
         s.begin_tuple(3)?
         write_tuple_element(&self[0], 0, s)?
@@ -389,7 +389,8 @@ impl<N0, N1, N2, A is Serialize, B is Serialize, C is Serialize> Serialize for T
     }
 }
 
-impl<N0, N1, N2, N3, A is Serialize, B is Serialize, C is Serialize, E is Serialize> Serialize for Tuple4<N0, N1, N2, N3, A, B, C, E> {
+impl Serialize for Tuple4<N0, N1, N2, N3, A, B, C, E>
+    where N0, N1, N2, N3, A is Serialize, B is Serialize, C is Serialize, E is Serialize {
     fn serialize<S is Serializer>(&self, s: &mut S) -> !Error {
         s.begin_tuple(4)?
         write_tuple_element(&self[0], 0, s)?
